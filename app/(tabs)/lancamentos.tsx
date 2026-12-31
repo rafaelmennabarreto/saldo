@@ -9,6 +9,7 @@ import {
   View,
 } from "react-native";
 import { useColorScheme } from "nativewind";
+import { twMerge } from "tailwind-merge";
 import {
   ArrowDown,
   ArrowUp,
@@ -22,6 +23,7 @@ import {
 } from "lucide-react-native";
 import { AppButton } from "../../components/AppButton";
 import { AppText } from "../../components/AppText";
+import { CalculatorModal } from "../../components/CalculatorModal";
 import { Card } from "../../components/Card";
 import { DatePicker } from "../../components/Datepicker";
 import { FilterChip } from "../../components/FilterChip";
@@ -121,6 +123,7 @@ export default function Lancamentos() {
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [showCategoryPicker, setShowCategoryPicker] = useState(false);
   const [showAccountPicker, setShowAccountPicker] = useState(false);
+  const [showCalculator, setShowCalculator] = useState(false);
 
   const [historyFilter, setHistoryFilter] = useState<HistoryFilter>("all");
 
@@ -291,20 +294,24 @@ export default function Lancamentos() {
                 />
 
                 <FormField label="Valor do lançamento">
-                  <View className="flex-row items-center rounded-2xl bg-neutral-850 px-4 py-3">
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Abrir calculadora para o valor do lançamento"
+                    className="flex-row items-center rounded-2xl bg-neutral-850 px-4 py-3 active:opacity-80"
+                    onPress={() => setShowCalculator(true)}
+                  >
                     <AppText className="mr-2 text-lg font-semibold text-neutral-400">R$</AppText>
 
-                    <TextInput
-                      accessibilityLabel="Valor do lançamento em reais"
-                      className="flex-1 py-1 text-3xl font-extrabold text-white"
-                      keyboardType="decimal-pad"
-                      onChangeText={setAmount}
-                      placeholder="0,00"
-                      placeholderTextColor={colors.neutral400}
-                      selectionColor={colors.primary}
-                      value={amount}
-                    />
-                  </View>
+                    <AppText
+                      className={twMerge(
+                        "text-3xl font-extrabold",
+                        amount ? "text-white" : "text-neutral-400",
+                      )}
+                      numberOfLines={1}
+                    >
+                      {amount || "0,00"}
+                    </AppText>
+                  </Pressable>
 
                   <View className="flex-row flex-wrap gap-2">
                     {quickAmounts.map((quickAmount) => (
@@ -496,6 +503,16 @@ export default function Lancamentos() {
           setShowAccountPicker(false);
         }}
         onClose={() => setShowAccountPicker(false)}
+      />
+
+      <CalculatorModal
+        visible={showCalculator}
+        initialValue={amount}
+        onApply={(value) => {
+          setAmount(value > 0 ? formatAmountInput(value) : "");
+          setShowCalculator(false);
+        }}
+        onClose={() => setShowCalculator(false)}
       />
     </View>
   );
